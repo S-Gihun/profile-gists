@@ -1,0 +1,40 @@
+name: Update profile gists
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 15 * * *" # 매일 00:00 (KST)
+
+permissions:
+  contents: read
+
+jobs:
+  when-i-work:
+    runs-on: ubuntu-latest
+    if: github.repository == 'S-Gihun/profile-gists'
+    steps:
+      - uses: maxam2017/productive-box@89f16a40b4a871f415f46b9245d048d28c288dc5
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          GIST_ID: 7176323f05bd9843c92c47f034299387
+          TIMEZONE: Asia/Seoul
+
+  github-stats:
+    runs-on: ubuntu-latest
+    if: github.repository == 'S-Gihun/profile-gists'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: bokub/github-stats-box
+          ref: b950951494505fda9e8f1a23797f8b5daa334a9d
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+      - run: npm ci --omit=dev --ignore-scripts
+      - run: node index.js
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          GIST_ID: 47db60d8b2bfdbb247850e47c17ce1aa
+          ALL_COMMITS: true
+          K_FORMAT: false
